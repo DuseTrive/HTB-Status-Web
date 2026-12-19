@@ -4,13 +4,23 @@ console.log('script.js loaded');
 
 async function getHTB(){
   const response = await fetch('/HTB');
+  if (!response.ok) {
+    throw new Error(`Status request failed (${response.status})`);
+  }
   let data = await response.json();
   console.log("Data received and returned");
   return data;
 }
 
 async function purify(){
-  let data = await getHTB();
+  let data;
+  try {
+    data = await getHTB();
+  } catch (err) {
+    console.error(err);
+    document.querySelector('#name').textContent = 'Status unavailable';
+    return;
+  }
 
   let name = data.profile.name;
   document.querySelector('#name').textContent = name;
@@ -38,6 +48,5 @@ async function purify(){
 }
 
 
-getHTB()
 purify()
 
